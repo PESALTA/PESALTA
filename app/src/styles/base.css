@@ -1,0 +1,70 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+body {
+  margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.6; color: var(--ink);
+  background: var(--bg); -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; }
+a { color: var(--sky-ink); }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 0 0 .5em; }
+p { margin: 0 0 .85em; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+
+/* butang */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .55rem 1.1rem;
+  border-radius: 999px; border: 1.5px solid transparent; font: 600 .95rem/1.2 var(--font); cursor: pointer; text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: linear-gradient(135deg, var(--emerald), #0ea5a4 55%, var(--sky)); color: #fff; box-shadow: 0 6px 16px rgba(16, 185, 129, .3); }
+.btn-primary:hover { box-shadow: 0 8px 22px rgba(16, 185, 129, .4); }
+.btn-primary:disabled { opacity: .7; cursor: progress; }
+.btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--sky); }
+.btn-sm { min-height: 40px; padding: .4rem .9rem; font-size: .88rem; }
+.btn-block { width: 100%; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent;
+  color: var(--ink); cursor: pointer; transition: background .15s ease, transform .15s ease;
+}
+.icon-btn:hover { background: rgba(56, 189, 248, .15); }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+.icon-btn-sm { width: 40px; height: 40px; border-radius: 12px; }
+
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; }
+.soft-card { background: linear-gradient(160deg, #fff, #f0fdf9); }
+.chip { display: inline-flex; align-items: center; padding: .15rem .65rem; border-radius: 999px; background: #eef2f7; color: var(--ink-2); font-size: .78rem; font-weight: 600; }
+.chip-dc { background: var(--dc-soft); color: var(--dc-ink); }
+.chip-link { background: #fff; border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; padding: .4rem .9rem; font-size: .85rem; }
+.chip-link:hover { border-color: var(--sky); }
+.src-note { font-size: .78rem; color: var(--ink-2); margin: .75rem 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 1rem 0 0; }
+.kv dt { color: var(--ink-2); } .kv dd { margin: 0; font-weight: 600; }
+
+
+/* Jadual rekod laporan */
+.report-table-wrap { width: 100%; overflow-x: auto; }
+.report-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: .9rem; }
+.report-table th, .report-table td { padding: .85rem .75rem; border-bottom: 1px solid var(--line, #e5e7eb); text-align: left; vertical-align: middle; }
+.report-table th { color: var(--muted, #64748b); font-size: .78rem; font-weight: 700; white-space: nowrap; background: var(--surface-soft, #f8fafc); }
+.report-table td:first-child { width: 3.5rem; color: var(--muted, #64748b); }
+.report-time { display: block; margin-top: .2rem; color: var(--muted, #64748b); font-size: .78rem; }
+.report-actions { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.btn-danger { color: #b42318; border: 1px solid #f3b6b2; background: #fff; }
+.btn-danger:hover:not(:disabled) { background: #fff1f0; }
+
+/* Telefon: jadual laporan menjadi kad supaya lajur Tindakan (Edit/Padam) sentiasa kelihatan tanpa skrol mendatar. */
+@media (max-width: 640px) {
+  .report-table { min-width: 0; display: block; }
+  .report-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .report-table tbody, .report-table tr { display: block; }
+  .report-table tr { border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: .5rem .85rem; margin-bottom: .75rem; background: var(--surface, #fff); }
+  .report-table td { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; padding: .45rem 0; border-bottom: 1px dashed var(--line, #e5e7eb); align-items: start; width: auto !important; }
+  .report-table td:last-child { border-bottom: 0; }
+  .report-table td::before { content: attr(data-label); color: var(--muted, #64748b); font-size: .75rem; font-weight: 700; }
+  .report-actions { flex-wrap: wrap; }
+}

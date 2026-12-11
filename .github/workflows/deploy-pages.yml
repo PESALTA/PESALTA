@@ -1,0 +1,109 @@
+# Terbitkan frontend PESALTA (app/dist) ke GitHub Pages.
+# REPOSITORY INI IALAH CERMIN TERBITAN: jangan edit terus. Semua perubahan dibuat dalam repository sumber
+# persendirian dan dieksport ke sini (fail ini berasal daripada tools/export/templat/ dalam sumber).
+# Dijalankan SECARA MANUAL sahaja (Actions → "Terbit PESALTA ke GitHub Pages" → Run workflow),
+# supaya setiap penerbitan ialah keputusan yang disengajakan oleh pemilik.
+#
+# Prasyarat (ditetapkan oleh pemilik repository):
+#   1. Settings → Pages → Source: "GitHub Actions".
+#   2. Settings → Secrets and variables → Actions → Variables:
+#        VITE_GAS_URL = URL /exec deployment GAS PRODUKSI (berakhir dengan ...JEo9J)
+#   3. Aset poster (app/public/poster/md, lg — 111 + 111 .webp) dijejak dalam repository ini.
+#
+# Backend Google Apps Script TIDAK disentuh oleh workflow ini.
+
+name: Terbit PESALTA ke GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # 5 aksara terakhir ID deployment GAS produksi yang dibenarkan (pengawal terhadap URL salah).
+  EXPECTED_GAS_SUFFIX: JEo9J
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # ujian unit memerlukan Node yang membuang jenis TypeScript secara asli
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Sahkan VITE_GAS_URL (deployment produksi sahaja)
+        env:
+          VITE_GAS_URL: ${{ vars.VITE_GAS_URL }}
+        run: |
+          set -eu
+          if [ -z "${VITE_GAS_URL:-}" ]; then
+            echo "::error::Repository Variable VITE_GAS_URL belum ditetapkan."; exit 1
+          fi
+          if ! printf '%s' "$VITE_GAS_URL" | grep -Eq '^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$'; then
+            echo "::error::VITE_GAS_URL bukan URL /exec Google Apps Script yang sah."; exit 1
+          fi
+          case "$VITE_GAS_URL" in
+            *${EXPECTED_GAS_SUFFIX}/exec) ;;
+            *) echo "::error::VITE_GAS_URL bukan deployment produksi yang diluluskan (...${EXPECTED_GAS_SUFFIX})."; exit 1 ;;
+          esac
+          echo "VITE_GAS_URL sah: deployment ...${EXPECTED_GAS_SUFFIX}"
+
+      - name: Sahkan aset poster lengkap (111 md + 111 lg + manifest.json)
+        run: |
+          set -eu
+          md=$(find public/poster/md -name '*.webp' 2>/dev/null | wc -l)
+          lg=$(find public/poster/lg -name '*.webp' 2>/dev/null | wc -l)
+          echo "poster md=$md lg=$lg"
+          if [ "$md" -ne 111 ] || [ "$lg" -ne 111 ] || [ ! -f public/poster/manifest.json ]; then
+            echo "::error::Aset poster tidak lengkap (perlu 111 + 111 + manifest.json). Penerbitan dihentikan."; exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+
+      - name: Bina aplikasi produksi
+        env:
+          VITE_GAS_URL: ${{ vars.VITE_GAS_URL }}
+        run: npm run build
+
+      - name: Semak hasil binaan
+        run: |
+          set -eu
+          js=$(ls dist/assets/*.js)
+          grep -q "${EXPECTED_GAS_SUFFIX}/exec" $js || { echo "::error::URL GAS produksi tiada dalam binaan."; exit 1; }
+          if grep -qE '127\.0\.0\.1:8810|mock-tanpa-backend|Guru Ujian|rentas_tahun' $js; then
+            echo "::error::Binaan mengandungi simulator atau data mock."; exit 1
+          fi
+          [ "$(find dist/poster -name '*.webp' | wc -l)" -eq 222 ] || { echo "::error::dist tidak mengandungi 222 poster."; exit 1; }
+          # sourcemap tidak diterbitkan (mendedahkan kod sumber penuh tanpa faedah kepada pengguna)
+          find dist -name '*.map' -delete
+          echo "Binaan sah: $(find dist -type f | wc -l) fail, $(du -sh dist | cut -f1)"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+*.tsbuildinfo
+# konfigurasi tempatan — URL backend disimpan sebagai GitHub Repository Variable, bukan dalam fail
+app/.env
+app/.env.local
+.env
+app/.env.*.local

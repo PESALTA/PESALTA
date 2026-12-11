@@ -1,0 +1,16 @@
+{
+  "name": "PESALTA — Modul Pengembangan Sahsiah melalui Latihan Tingkah Laku Aktif",
+  "short_name": "PESALTA",
+  "description": "Modul PESALTA untuk guru SK Kemabong, Tenom, Sabah.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#10B981",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,23 @@
+.poster-bar {
+  position: sticky; top: var(--topbar-h); z-index: 20; display: flex; align-items: center; gap: .5rem; padding: .4rem .6rem;
+  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(226, 232, 240, .8);
+}
+.poster-jump { flex: 1; min-width: 0; }
+.poster-jump select {
+  width: 100%; min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); padding: 0 .6rem;
+  font: 500 .85rem var(--font); text-overflow: ellipsis;
+}
+.poster-zoom { display: inline-flex; align-items: center; gap: .1rem; }
+.poster-zoom-val { min-width: 3.2ch; text-align: center; font-size: .8rem; font-weight: 600; }
+.poster-pos { display: none; margin: 0 0 0 .5rem; font-size: .8rem; color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 720px) { .poster-pos { display: block; } }
+.poster-scroller { overflow-x: auto; padding: 12px 0 40px; background: linear-gradient(180deg, #eef2f7, #e6edf5); min-height: 60vh; }
+.poster-stack { margin: 0 auto; }
+.poster-page {
+  margin: 0 auto 16px; background: #fff; box-shadow: 0 6px 24px rgba(38, 53, 74, .18); border-radius: 4px; overflow: hidden;
+  scroll-margin-top: calc(var(--topbar-h) + 52px);
+}
+.poster-page img { display: block; width: 100%; height: 100%; user-select: none; }
+.poster-skel { width: 100%; height: 100%; display: grid; place-items: center; color: #9aa9bd; font-weight: 700; font-size: 2rem;
+  background: linear-gradient(110deg, #f1f5f9 30%, #fff 50%, #f1f5f9 70%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
