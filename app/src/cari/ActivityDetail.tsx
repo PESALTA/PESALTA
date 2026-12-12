@@ -34,11 +34,10 @@ interface Props {
   statusKnown: boolean;
   notice?: string;
   failed?: boolean;
-  test?: boolean;
   onRetry?: () => void;
 }
 
-export function ActivityDetail({ activity, records, yearRecords, currentYear, statusKnown, notice, failed, test, onRetry }: Props) {
+export function ActivityDetail({ activity, records, yearRecords, currentYear, statusKnown, notice, failed, onRetry }: Props) {
   const dom = findDomain(activity.domainId);
   const done = yearRecords.length > 0;
   const hasHistory = records.length > 0;
@@ -83,8 +82,8 @@ export function ActivityDetail({ activity, records, yearRecords, currentYear, st
         ) : hasHistory ? (
           <>
             <p className="sec-sub">Semua tahun; rekod terkini ditunjukkan dahulu. Status di atas dikira bagi tahun {currentYear} sahaja.</p>
-            <RecordSummary record={records[0]} testid="detail-latest" test={test} />
-            {records.length > 1 && <RecordHistory records={records} testid="detail-history" test={test} />}
+            <RecordSummary record={records[0]} testid="detail-latest" />
+            {records.length > 1 && <RecordHistory records={records} testid="detail-history" />}
           </>
         ) : (
           <p className="muted" data-testid="history-empty">Belum ada rekod laporan bagi aktiviti ini pada peringkat sekolah.</p>

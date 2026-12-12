@@ -99,4 +99,3 @@ h4.blk-h { font-size: 1.05rem; } h5.blk-h, h6.blk-h { font-size: .98rem; }
 .abbr-val { font-weight: 600; }
 .refs .blk-p { padding-left: 1.6rem; text-indent: -1.6rem; overflow-wrap: anywhere; font-size: .92rem; }
 .pager { display: flex; justify-content: space-between; gap: .5rem; margin-top: 2rem; }
-.resp-foot { text-align: center; }

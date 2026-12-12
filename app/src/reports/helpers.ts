@@ -1,12 +1,12 @@
 import type { ReportRecord } from "../services/types";
 
-/** Susunan terkini dahulu: tarikh pelaksanaan, masa mula (menurun), kemudian created_at. */
+/** Susunan terkini dahulu: tarikh pelaksanaan, masa mula (menurun), kemudian susunan pelayan (seq; pelayan mengisih ikut created_at). */
 export function compareNewestFirst(a: ReportRecord, b: ReportRecord): number {
   return (
     b.implementation_date.localeCompare(a.implementation_date) ||
     b.start_time.localeCompare(a.start_time) ||
-    b.created_at.localeCompare(a.created_at) ||
-    b.report_id.localeCompare(a.report_id)
+    a.seq - b.seq ||
+    a.ref.localeCompare(b.ref)
   );
 }
 

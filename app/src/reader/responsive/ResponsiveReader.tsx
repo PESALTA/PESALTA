@@ -249,9 +249,6 @@ export function ResponsiveReader({ part, activity }: { part: string; activity?: 
           <a className="btn btn-ghost" href={hrefModul(next.id)}>{next.label} <IconChevronRight width={18} height={18} /></a>
         ) : <span />}
       </div>
-      <p className="src-note resp-foot">
-        <Author /> · Sumber kandungan: manuskrip {content.source.date}
-      </p>
     </div>
   );
 }

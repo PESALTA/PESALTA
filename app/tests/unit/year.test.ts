@@ -7,10 +7,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { currentYearMy, groupByActivity, recordsInYear, yearOf, yearOptions } from "../../src/reports/helpers.ts";
 
-type R = { report_id: string; activity_id: string; implementation_date: string; start_time: string; created_at: string; teacher_name: string };
+type R = { ref: string; seq: number; report_id: string; activity_id: string; implementation_date: string; start_time: string; created_at: string; teacher_name: string };
 let n = 0;
 const r = (activity_id: string, implementation_date: string, created_at = implementation_date + "T09:00:00+08:00"): R => ({
-  report_id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
+  report_id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`, ref: `ref-${n}`, seq: n,
   activity_id, implementation_date, start_time: "08:00", created_at, teacher_name: "Guru Ujian",
 });
 /** Status seperti ReportsContext.yearRecordsOf: ada rekod pada tahun semasa? */

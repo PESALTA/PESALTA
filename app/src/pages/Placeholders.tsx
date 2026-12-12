@@ -1,12 +1,14 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { activities, domains, findActivity } from "../data/content";
 import { formatDate, recordsInYear, yearOptions } from "../reports/helpers";
 import { useReports } from "../reports/ReportsContext";
-import { BackendError, type ReportRecord } from "../services/types";
+import { BackendError, type NewReportDraft, type ReportFields, type ReportRecord } from "../services/types";
 import { newReportId } from "../services/gas/gasClient";
+import { keyStore } from "../services/gas/editKeys";
+import { reportErrorText } from "../reports/errorText";
+import { KeyPanel } from "../reports/KeyPanel";
 import type { SchoolInfo } from "../services/gas/gasSchoolService";
 
-type Draft = Omit<ReportRecord, "school_code" | "domain_name" | "activity_title">;
 
 function todayMy(): string {
   return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -14,7 +16,7 @@ function todayMy(): string {
 function nowMyIso(): string {
   return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().replace("Z", "+08:00");
 }
-function sameDraft(a: Draft | null, b: Omit<Draft, "report_id" | "created_at">): boolean {
+function sameDraft(a: NewReportDraft | null, b: ReportFields): boolean {
   return !!a && a.domain_id === b.domain_id && a.activity_id === b.activity_id &&
     a.implementation_date === b.implementation_date && a.start_time === b.start_time &&
     a.end_time === b.end_time && a.teacher_name === b.teacher_name;
@@ -32,7 +34,24 @@ export function LaporanAktivitiPage() {
   const [editing, setEditing] = useState<ReportRecord | null>(null);
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const pending = useRef<Draft | null>(null);
+  const pending = useRef<NewReportDraft | null>(null);
+  // kunci edit pada peranti ini: dipaparkan semula apabila storan berubah (termasuk tab lain)
+  const [keyVer, setKeyVer] = useState(0);
+  useEffect(() => {
+    const bump = () => setKeyVer((v) => v + 1);
+    const off = keyStore().subscribe(bump);
+    const onStorage = (e: StorageEvent) => { if (e.key === "pesalta.kunci.v1") bump(); };
+    window.addEventListener("storage", onStorage);
+    return () => { off(); window.removeEventListener("storage", onStorage); };
+  }, []);
+  const ownKeys = useMemo(() => ({ has: (ref: string) => keyStore().has(ref), count: keyStore().count(), persisted: keyStore().isPersisted() }), [keyVer]); // eslint-disable-line react-hooks/exhaustive-deps
+  // C3: kunci yang hanya ada dalam memori (storan gagal) — beri amaran sebelum halaman ditutup supaya pengguna sempat mengeksport
+  useEffect(() => {
+    if (ownKeys.persisted || ownKeys.count === 0) return;
+    const onUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", onUnload);
+    return () => window.removeEventListener("beforeunload", onUnload);
+  }, [ownKeys.persisted, ownKeys.count]);
   // null = ikut tahun semasa (bertukar automatik pada 1 Januari); nombor = tahun yang dipilih pengguna
   const [pickedYear, setPickedYear] = useState<number | null>(null);
   const year = pickedYear ?? reports.currentYear;
@@ -56,7 +75,7 @@ export function LaporanAktivitiPage() {
       setFieldErrors({ end_time: "Masa tamat mesti selepas masa mula." });
       return;
     }
-    const fields = {
+    const fields: ReportFields = {
       domain_id: domainId,
       activity_id: activity.id,
       implementation_date: date,
@@ -64,43 +83,55 @@ export function LaporanAktivitiPage() {
       end_time: end,
       teacher_name: teacher.trim(),
     };
-    const draft: Draft = editing
-      ? { ...fields, report_id: editing.report_id, created_at: editing.created_at }
+    const draft: NewReportDraft | null = editing
+      ? null
       : sameDraft(pending.current, fields)
         ? pending.current!
         : { ...fields, report_id: newReportId(), created_at: nowMyIso() };
-    pending.current = draft;
+    if (draft) pending.current = draft;
     setBusy(true);
     try {
       if (editing) {
         if (!reports.update) throw new Error("Fungsi kemas kini belum tersedia.");
-        await reports.update({ ...editing, ...draft });
+        await reports.update(editing.ref, fields);
         // Kosongkan borang supaya nilai rekod yang diedit tidak dihantar semula sebagai laporan baharu.
         resetForm();
         setMessage({ kind: "success", text: "Laporan berjaya dikemas kini." });
       } else {
         const submitReport = reports.submit;
         if (!submitReport) throw new Error("Fungsi penghantaran belum tersedia. Sila semak sambungan sistem.");
-        const result = await submitReport(draft);
-        setMessage({ kind: "success", text: result.status === "duplicate" ? "Laporan ini telah diterima sebelum ini. Tiada rekod pendua ditambah." : "Laporan berjaya dihantar dan direkodkan." });
+        const result = await submitReport(draft!);
+        const sent = result.status === "duplicate" ? "Laporan ini telah diterima sebelum ini. Tiada rekod pendua ditambah." : "Laporan berjaya dihantar dan direkodkan.";
+        // C3: jangan dakwa kunci telah disimpan jika storan pelayar gagal
+        setMessage(keyStore().isPersisted()
+          ? { kind: "success", text: sent }
+          : { kind: "error", text: `${sent} AMARAN: kunci edit laporan ini TIDAK dapat disimpan dalam pelayar ini dan akan hilang apabila halaman ditutup. Buka “Kunci laporan pada peranti ini” dan eksport kunci sekarang.` });
         setTeacher("");
       }
       pending.current = null;
       reports.reload();
     } catch (error) {
+      const op = editing ? "update" : "submit";
+      setMessage({ kind: "error", text: error instanceof BackendError ? reportErrorText(error, op) : error instanceof Error ? error.message : reportErrorText(error, op) });
       if (error instanceof BackendError) {
-        setMessage({ kind: "error", text: error.message });
-        setFieldErrors(error.fields ?? {});
-      } else {
-        setMessage({ kind: "error", text: error instanceof Error ? error.message : "Laporan tidak dapat dihantar. Sila cuba lagi." });
+        // medan edit_key/ref bukan medan borang; jangan paparkan nilai kunci
+        const { edit_key: _k, ref: _r, ...rest } = error.fields ?? {};
+        setFieldErrors(rest);
+        if (error.code === "NOT_FOUND" && editing) { resetForm(); reports.reload(); }
+        // Konflik report_id: draf baharu diperlukan (kunci lama telah dibuang oleh servis).
+        if (error.code === "CONFLICT" && !editing) pending.current = null;
       }
-      // Kekalkan report_id dan created_at yang sama untuk percubaan semula selepas kegagalan rangkaian.
+      // Selain itu, report_id, created_at dan kunci yang sama dikekalkan untuk percubaan semula (tiada pendua).
     } finally {
       setBusy(false);
     }
   };
 
   const beginEdit = (record: ReportRecord) => {
+    if (!keyStore().has(record.ref)) {
+      setMessage({ kind: "error", text: reportErrorText(new BackendError("KEY_REQUIRED", ""), "update") });
+      return;
+    }
     setEditing(record);
     setDomainId(record.domain_id);
     setActivityId(record.activity_id);
@@ -132,19 +163,24 @@ export function LaporanAktivitiPage() {
   };
 
   const deleteRecord = async (record: ReportRecord) => {
-    if (!window.confirm(`Padam laporan "${record.activity_title}" bertarikh ${formatDate(record.implementation_date)} oleh ${record.teacher_name}? Tindakan ini tidak boleh dipulihkan.`)) return;
+    if (!keyStore().has(record.ref)) {
+      setMessage({ kind: "error", text: reportErrorText(new BackendError("KEY_REQUIRED", ""), "delete") });
+      return;
+    }
+    if (!window.confirm(`Padam laporan "${record.activity_title}" bertarikh ${formatDate(record.implementation_date)} oleh ${record.teacher_name}? Laporan akan dikeluarkan daripada senarai. Hanya pentadbir sekolah boleh memulihkannya.`)) return;
     if (!reports.deleteReport) {
       setMessage({ kind: "error", text: "Fungsi pemadaman belum tersedia." });
       return;
     }
     setBusy(true);
     try {
-      await reports.deleteReport(record.report_id);
-      if (editing?.report_id === record.report_id) cancelEdit();
+      await reports.deleteReport(record.ref);
+      if (editing?.ref === record.ref) cancelEdit();
       setMessage({ kind: "success", text: "Rekod laporan berjaya dipadam." });
       reports.reload();
     } catch (error) {
-      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Rekod tidak dapat dipadam." });
+      setMessage({ kind: "error", text: reportErrorText(error, "delete") });
+      if (error instanceof BackendError && error.code === "NOT_FOUND") reports.reload();
     } finally { setBusy(false); }
   };
 
@@ -163,7 +199,6 @@ export function LaporanAktivitiPage() {
           {reports.notice ?? "Rekod laporan tidak dapat dimuatkan."} <button className="btn btn-ghost btn-sm" type="button" onClick={reports.reload}>Cuba lagi</button>
         </div>
       )}
-      {reports.source === "mock" && <p className="banner banner-test">DATA UJIAN — rekod contoh dipaparkan untuk semakan antaramuka. Penghantaran laporan sebenar belum tersedia dalam mod ini.</p>}
 
       <section className="card report-form-card" aria-labelledby="report-form-title">
         <div className="report-section-head">
@@ -215,7 +250,7 @@ export function LaporanAktivitiPage() {
             </button>
             {editing && <button className="btn btn-ghost" type="button" onClick={cancelEdit} disabled={busy}>Batal Edit</button>}
           </div>
-          {!canSubmit && reports.status !== "loading" &&reports.source !== "error" && reports.source !== "mock" && (
+          {!canSubmit && reports.status !== "loading" && reports.source !== "error" && (
             <p className="muted form-disabled-note">Borang akan diaktifkan selepas sambungan backend PESALTA tersedia.</p>
           )}
         </form>
@@ -244,20 +279,23 @@ export function LaporanAktivitiPage() {
           <div className="report-table-wrap">
             <table className="report-table">
               <thead><tr><th>Bil.</th><th>Tarikh</th><th>Domain</th><th>Tajuk Aktiviti</th><th>Nama Guru</th><th>Tindakan</th></tr></thead>
-              <tbody>{yearRecords.slice(0, 30).map((r, index) => <tr key={r.report_id}>
+              <tbody>{yearRecords.slice(0, 30).map((r, index) => <tr key={r.ref}>
                 <td data-label="Bil.">{index + 1}</td>
                 <td data-label="Tarikh">{formatDate(r.implementation_date)}</td>
                 <td data-label="Domain"><span className="chip">{r.domain_id}</span></td>
                 <td data-label="Tajuk Aktiviti"><strong>{r.activity_title}</strong><small className="report-time">{r.start_time}–{r.end_time}</small></td>
                 <td data-label="Nama Guru">{r.teacher_name}</td>
                 <td data-label="Tindakan"><div className="report-actions">
-                  <button className="btn btn-ghost btn-sm" type="button" onClick={() => beginEdit(r)} disabled={busy}>Edit</button>
-                  <button className="btn btn-danger btn-sm" type="button" onClick={() => deleteRecord(r)} disabled={busy}>Padam</button>
+                  {ownKeys.has(r.ref) ? <>
+                    <button className="btn btn-ghost btn-sm" type="button" onClick={() => beginEdit(r)} disabled={busy}>Edit</button>
+                    <button className="btn btn-danger btn-sm" type="button" onClick={() => deleteRecord(r)} disabled={busy}>Padam</button>
+                  </> : <span className="muted report-nokey" data-testid="no-key" title="Laporan ini dihantar dari peranti lain. Import kunci dari peranti asal untuk mengubahnya.">Baca sahaja</span>}
                 </div></td>
               </tr>)}</tbody>
             </table>
           </div>
         )}
+        {reports.source === "server" && <KeyPanel keyCount={ownKeys.count} persisted={ownKeys.persisted} records={reports.allRecords} onImported={() => setMessage(null)} />}
         {yearRecords.length > 30 && <p className="muted report-more-note">Memaparkan 30 rekod terkini daripada {yearRecords.length} rekod tahun {year}.</p>}
       </section>
     </section>

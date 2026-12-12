@@ -98,7 +98,7 @@ export default function CariAktivitiPage({ activityId }: { activityId?: string }
     void refreshActivity(detailId);
   }, [detailId, refreshActivity]);
 
-  if (showDetail && activity) return <ActivityDetail activity={activity} records={records} yearRecords={yearRecords} currentYear={reports.currentYear} statusKnown={reports.statusKnown} notice={reports.notice} failed={reports.source === "error"} test={reports.source === "mock"} onRetry={reports.reload} />;
+  if (showDetail && activity) return <ActivityDetail activity={activity} records={records} yearRecords={yearRecords} currentYear={reports.currentYear} statusKnown={reports.statusKnown} notice={reports.notice} failed={reports.source === "error"} onRetry={reports.reload} />;
 
   const filtered = q !== "" || domain !== "" || (reports.statusKnown && status !== "semua");
   return (
@@ -106,11 +106,6 @@ export default function CariAktivitiPage({ activityId }: { activityId?: string }
       <h1 className="page-title">Cari Aktiviti</h1>
       <p className="muted cari-intro">Cari antara 42 aktiviti modul mengikut tajuk atau kata kunci{reports.statusKnown ? `, domain dan status pelaksanaan tahun ${reports.currentYear}` : " dan domain"}.</p>
 
-      {reports.source === "mock" && (
-        <div className="banner banner-test" role="note" data-testid="banner-test">
-          <strong>DATA UJIAN</strong> — rekod pelaksanaan yang dipaparkan ialah contoh untuk ujian, bukan laporan sebenar sekolah.
-        </div>
-      )}
       {reports.source === "unavailable" && (
         <div className="banner banner-info" role="note" data-testid="banner-unavailable">{reports.notice}</div>
       )}
@@ -119,16 +114,6 @@ export default function CariAktivitiPage({ activityId }: { activityId?: string }
           <span>{reports.notice}</span>{" "}
           <button type="button" className="btn btn-ghost btn-sm" onClick={reports.reload} data-testid="retry-reports">Cuba lagi</button>
         </div>
-      )}
-      {reports.testControls && (
-        <label className="test-ctl" data-testid="test-controls">
-          <span>Senario data ujian (pembangunan sahaja)</span>
-          <select value={reports.testControls.current()} onChange={(e) => reports.changeScenario(e.target.value)} data-testid="scenario-select">
-            {reports.testControls.scenarios.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
-            ))}
-          </select>
-        </label>
       )}
 
       <form className="filters card" role="search" onSubmit={(e) => e.preventDefault()}>
@@ -190,7 +175,7 @@ export default function CariAktivitiPage({ activityId }: { activityId?: string }
         </ul>
       )}
 
-      {showDialog && activity && <ReminderDialog activity={activity} records={yearRecords} year={reports.currentYear} test={reports.source === "mock"} onContinue={onContinue} onBack={onBack} />}
+      {showDialog && activity && <ReminderDialog activity={activity} records={yearRecords} year={reports.currentYear} onContinue={onContinue} onBack={onBack} />}
       {!!activityId && !activity && (
         <div className="banner banner-info" role="alert">Aktiviti “{activityId}” tidak ditemui.</div>
       )}

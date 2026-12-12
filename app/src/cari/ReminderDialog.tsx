@@ -7,8 +7,6 @@ interface Props {
   activity: Activity;
   records: ReportRecord[]; // rekod TAHUN SEMASA, terkini dahulu, sekurang-kurangnya 1
   year: number;
-  /** true = data ujian (mock) */
-  test?: boolean;
   onContinue: () => void;
   onBack: () => void;
 }
@@ -16,7 +14,7 @@ interface Props {
 const FOCUSABLE = "button, a[href], [tabindex]:not([tabindex='-1'])";
 
 /** PERINGATAN PELAKSANAAN — bukan sekatan mutlak: "Lihat Aktiviti" sentiasa tersedia. */
-export function ReminderDialog({ activity, records, year, test, onContinue, onBack }: Props) {
+export function ReminderDialog({ activity, records, year, onContinue, onBack }: Props) {
   const [showAll, setShowAll] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const latest = records[0];
@@ -64,13 +62,13 @@ export function ReminderDialog({ activity, records, year, test, onContinue, onBa
           <span className="status status-done" data-testid="reminder-status">Telah Dilaksanakan {year}</span>
           {records.length > 1 && <span className="chip" data-testid="reminder-count">{records.length} rekod pada {year}; rekod terkini ditunjukkan</span>}
         </p>
-        <RecordSummary record={latest} testid="reminder-latest" test={test} />
+        <RecordSummary record={latest} testid="reminder-latest" />
         {records.length > 1 && (
           <div className="dlg-history">
             <button type="button" className="btn btn-ghost btn-sm" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)} data-testid="reminder-history-toggle">
               {showAll ? "Sembunyikan sejarah penuh" : `Lihat sejarah penuh (${records.length} rekod)`}
             </button>
-            {showAll && <RecordHistory records={records} testid="reminder-history" test={test} />}
+            {showAll && <RecordHistory records={records} testid="reminder-history" />}
           </div>
         )}
         <p className="dlg-note">Peringatan ini bukan sekatan. Anda masih boleh meneruskan ke paparan aktiviti.</p>

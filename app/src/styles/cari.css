@@ -2,10 +2,7 @@
 .cari-intro { margin: -.25rem 0 1rem; }
 .muted { color: var(--ink-2); }
 .banner { border-radius: var(--radius-sm); padding: .7rem 1rem; font-size: .9rem; margin: 0 0 1rem; line-height: 1.45; }
-.banner-test { background: #fff7e0; border: 1.5px dashed #f59e0b; color: #78350f; }
 .banner-info { background: #e0f2fe; border: 1.5px solid #bae6fd; color: #0c4a6e; }
-.test-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; font-size: .82rem; color: var(--ink-2); margin: 0 0 1rem; }
-.test-ctl select { font: inherit; padding: .3rem .5rem; border-radius: 10px; border: 1.5px dashed #f59e0b; background: #fff; color: var(--ink); max-width: 100%; }
 
 .filters { display: grid; grid-template-columns: 1fr; gap: .85rem; padding: 1rem; }
 .field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
@@ -48,7 +45,6 @@
 .status-none { background: #eef2f7; color: #475569; }
 .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .4rem 0 .8rem; }
 .empty { text-align: center; }
-.chip-test { background: #fff7e0; color: #78350f; border: 1px dashed #f59e0b; }
 
 /* paparan aktiviti */
 .detail { display: grid; gap: 1rem; }
@@ -131,3 +127,20 @@ details[open] > .man-h::after { transform: rotate(-135deg); }
   .school-kv { grid-template-columns: 10rem 1fr; gap: .5rem 1rem; }
   .school-kv dt { margin-top: 0; }
 }
+
+/* Fasa 2: kunci edit pada peranti ini */
+.report-nokey { font-size: .8rem; }
+.key-panel { margin-top: 1rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 12px; }
+.key-panel summary { cursor: pointer; font-weight: 600; }
+.key-panel > p { margin: .6rem 0; font-size: .88rem; }
+.key-panel-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.key-panel-body { display: grid; gap: .5rem; margin-top: .6rem; }
+.key-panel-body textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: .8rem; resize: vertical; }
+.key-panel .report-message { margin-top: .6rem; }
+.report-message.is-warn { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+.key-plan { display: grid; gap: .6rem; margin-top: .6rem; font-size: .9rem; }
+.key-plan p { margin: 0; }
+.key-conflicts { border: 1px solid #fcd34d; border-radius: 10px; padding: .6rem .8rem; display: grid; gap: .45rem; }
+.key-conflicts legend { font-weight: 600; padding: 0 .3rem; }
+.key-conflict { display: flex; gap: .5rem; align-items: flex-start; }
+.key-conflict input { margin-top: .25rem; }

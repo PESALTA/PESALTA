@@ -22,6 +22,7 @@ export function isGasConfigured(): boolean {
 
 const KNOWN: ReadonlySet<string> = new Set<BackendErrorCode>([
   "BAD_REQUEST", "UNAUTHENTICATED", "INVALID_CREDENTIALS", "RATE_LIMITED", "VALIDATION", "FORBIDDEN", "CONFLICT", "BUSY", "NOT_FOUND", "SERVER_ERROR", "NOT_CONFIGURED",
+  "KEY_REQUIRED", "LOCKED", "DISABLED",
 ]);
 
 export interface CallOptions {
@@ -58,11 +59,12 @@ export async function gasCall<T>(action: string, body: Record<string, unknown>, 
     // cth. halaman HTML ralat Google, 5xx tanpa JSON
     throw new BackendError("BAD_RESPONSE", "Respons pelayan tidak dapat difahami.");
   }
-  const r = json as { ok?: boolean; data?: T; error?: { code?: string; message?: string; fields?: Record<string, string> } };
+  const r = json as { ok?: boolean; data?: T; error?: { code?: string; message?: string; fields?: Record<string, string>; retry_after?: unknown } };
   if (r && r.ok === true) return r.data as T;
   if (r && r.ok === false && r.error && typeof r.error.code === "string") {
     const code = (KNOWN.has(r.error.code) ? r.error.code : "SERVER_ERROR") as BackendErrorCode;
-    throw new BackendError(code, String(r.error.message ?? "Ralat pelayan."), r.error.fields);
+    const ra = typeof r.error.retry_after === "number" && r.error.retry_after > 0 ? Math.min(3600, Math.ceil(r.error.retry_after)) : undefined;
+    throw new BackendError(code, String(r.error.message ?? "Ralat pelayan."), r.error.fields, ra);
   }
   throw new BackendError("BAD_RESPONSE", "Respons pelayan tidak dapat difahami.");
 }

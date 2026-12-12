@@ -1,12 +1,33 @@
 import raw from "./mock-reports.json";
 import { NOTICE_LOAD_FAILED, NOTICE_NOT_CONNECTED } from "../reportNotices";
-import type { ReportLoadResult, ReportRecord, ReportService } from "../types";
+import type { ReportLoadResult, ReportService } from "../types";
+import { toRecord } from "../normalize";
+import { computeRef } from "../gas/editKeys";
+
+/** Bentuk fail mock (medan lama dengan report_id); ditukar kepada rekod awam v3 (ref) semasa dimuat. */
+interface MockRow {
+  report_id: string;
+  domain_id: string;
+  activity_id: string;
+  implementation_date: string;
+  start_time: string;
+  end_time: string;
+  teacher_name: string;
+  created_at: string;
+}
+async function toPublic(rows: MockRow[]) {
+  // susunan pelayan: terkini dahulu (tarikh, masa mula, created_at) — sama seperti sortRecords_ backend
+  const sorted = [...rows].sort((a, b) => b.implementation_date.localeCompare(a.implementation_date) || b.start_time.localeCompare(a.start_time) || b.created_at.localeCompare(a.created_at) || b.report_id.localeCompare(a.report_id));
+  return Promise.all(sorted.map(async (r, i) => toRecord({ ...r, ref: await computeRef(r.report_id) }, i)));
+}
 
 /**
  * SERVIS DATA UJIAN. Rekod di sini BUKAN laporan sebenar sekolah (source = "mock").
- * Hanya dipasang oleh reportService.ts dalam mod pembangunan atau VITE_MOCK_REPORTS="true".
+ * Hanya dipasang oleh reportService.ts dalam mod pembangunan (`npm run dev`) tanpa backend; tidak wujud dalam binaan produksi.
+ * Tiada label ujian dipaparkan dalam antara muka. Senario dipilih melalui localStorage "pesalta.ujian.senario"
+ * (contoh | satu | kosong | rentas_tahun | belum_disambung | ralat), kemudian muat semula halaman.
  */
-const scenarios = (raw as { scenarios: Record<string, ReportRecord[]> }).scenarios;
+const scenarios = (raw as unknown as { scenarios: Record<string, MockRow[]> }).scenarios;
 const LABELS: Record<string, string> = {
   contoh: "Contoh (banyak rekod, semua domain)",
   satu: "Satu rekod sahaja (D1-A01)",
@@ -29,17 +50,16 @@ function readKey(): string {
   return "contoh";
 }
 let current = readKey();
+console.info(`[PESALTA] Mod pembangunan: data mock (senario "${current}"), bukan laporan sebenar.`);
 
 export const mockReportService: ReportService = {
   async load(): Promise<ReportLoadResult> {
     if (current === "belum_disambung") return { records: [], source: "unavailable", loadedAt: new Date().toISOString(), notice: NOTICE_NOT_CONNECTED };
     if (current === "ralat") return { records: [], source: "error", loadedAt: new Date().toISOString(), notice: NOTICE_LOAD_FAILED };
     return {
-      // salinan supaya pemanggil tidak boleh mengubah data sumber
-      records: (scenarios[current] ?? []).map((r) => ({ ...r })),
+      records: await toPublic(scenarios[current] ?? []),
       source: "mock",
       loadedAt: new Date().toISOString(),
-      notice: "DATA UJIAN — rekod yang dipaparkan ialah contoh untuk ujian, bukan laporan sebenar sekolah.",
     };
   },
   testControls: {

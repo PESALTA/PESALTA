@@ -5,7 +5,8 @@ import type { ReportLoadResult, ReportService } from "./types";
 
 /**
  * Kilang servis rekod laporan. Google Apps Script Open Access ialah sumber sebenar apabila VITE_GAS_URL tersedia.
- * Mock dimuat secara dinamik supaya tidak termasuk dalam binaan produksi.
+ * Data mock HANYA untuk pelayan pembangunan Vite (`npm run dev`) tanpa backend; ia dimuat secara dinamik dan
+ * dihapuskan sepenuhnya daripada binaan produksi. Tiada fallback ke mock apabila backend gagal: paparan ralat sahaja.
  */
 const unavailable: ReportService = {
   async load(): Promise<ReportLoadResult> {
@@ -22,10 +23,10 @@ let cached: Promise<ReportService> | null = null;
 export function getReportService(): Promise<ReportService> {
   if (!cached) {
     // Syarat ditulis sebaris supaya pembundel dapat menghapuskan import mock daripada binaan produksi.
-    // Backend sebenar (VITE_GAS_URL) sentiasa diutamakan; mock hanya tanpa backend (pembangunan/ujian).
+    // Backend sebenar (VITE_GAS_URL) sentiasa diutamakan; mock hanya dalam mod pembangunan tanpa backend.
     cached = isGasConfigured()
       ? Promise.resolve(createGasReportService())
-      : import.meta.env.DEV || import.meta.env.VITE_MOCK_REPORTS === "true"
+      : import.meta.env.DEV
         ? import("./mock/mockReportService").then((m) => m.mockReportService)
         : Promise.resolve(unavailable);
   }

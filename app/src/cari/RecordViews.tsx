@@ -1,13 +1,10 @@
 import { formatDate } from "../reports/helpers";
 import type { ReportRecord } from "../services/types";
 
-const TestBadge = () => <span className="chip chip-test" title="Data ujian, bukan laporan sebenar">DATA UJIAN</span>;
-
 /** Ringkasan satu rekod: tarikh, masa mula, masa tamat, nama guru. */
-export function RecordSummary({ record, testid, test }: { record: ReportRecord; testid?: string; test?: boolean }) {
+export function RecordSummary({ record, testid }: { record: ReportRecord; testid?: string }) {
   return (
     <div className="rec-sum" data-testid={testid}>
-      {test && <TestBadge />}
       <dl className="kv rec-kv">
         <dt>Tarikh pelaksanaan</dt>
         <dd data-f="date">{formatDate(record.implementation_date, true)}</dd>
@@ -23,15 +20,14 @@ export function RecordSummary({ record, testid, test }: { record: ReportRecord; 
 }
 
 /** Sejarah penuh (terkini dahulu). `records` mesti sudah diisih. */
-export function RecordHistory({ records, testid, test }: { records: ReportRecord[]; testid?: string; test?: boolean }) {
+export function RecordHistory({ records, testid }: { records: ReportRecord[]; testid?: string }) {
   return (
     <ol className="rec-list" data-testid={testid}>
       {records.map((r, i) => (
-        <li key={r.report_id} className="rec-item" data-testid="history-item">
+        <li key={r.ref} className="rec-item" data-testid="history-item">
           <div className="rec-head">
             <strong>{formatDate(r.implementation_date)}</strong>
             {i === 0 && <span className="chip">Terkini</span>}
-            {test && <TestBadge />}
           </div>
           <div className="rec-meta">
             {r.start_time}–{r.end_time} · {r.teacher_name}

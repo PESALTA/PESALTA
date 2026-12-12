@@ -41,14 +41,14 @@ export interface SessionStore {
 
 // ---- Rekod laporan (Fasa 3: baca sahaja; borang penghantaran = Fasa 5) -------------------
 /**
- * Kontrak data rekod laporan (diluluskan pemilik projek 5 Nov 2026). Nama medan sama dengan lajur helaian
- * `LaporanAktiviti` dan JSON backend. Laporan lama TIDAK pernah ditindih/dipadam.
+ * Rekod laporan seperti dipaparkan frontend (kontrak API v3, Fasa 2). Backend awam memulangkan 7 medan sahaja
+ * (`ref, domain_id, activity_id, implementation_date, start_time, end_time, teacher_name`); `domain_name` dan
+ * `activity_title` diisi daripada content.json, dan `seq` = kedudukan dalam susunan pelayan (terkini dahulu).
+ * Frontend TIDAK memerlukan atau menerima `report_id` dalaman bagi rekod orang lain.
  */
 export interface ReportRecord {
-  /** UUID unik, dijana SEKALI di peranti semasa rekod dicipta; kekal sama apabila disegerakkan (kunci idempotensi) */
-  report_id: string;
-  /** ditetapkan backend daripada konfigurasi sekolah; tidak dipercayai daripada klien */
-  school_code: string;
+  /** rujukan awam (43 aksara base64url); digunakan untuk edit/padam bersama kunci edit */
+  ref: string;
   domain_id: string; // "D1".."D9"
   domain_name: string;
   activity_id: string; // kod asal, cth. "D1-A01"
@@ -59,7 +59,23 @@ export interface ReportRecord {
   start_time: string;
   end_time: string;
   teacher_name: string;
-  /** ISO 8601 dengan +08:00; ditetapkan sekali semasa dicipta dan tidak berubah apabila disegerakkan */
+  /** indeks susunan pelayan (0 = terkini); pemutus seri apabila tarikh & masa sama */
+  seq: number;
+}
+
+/** Medan laporan yang diisi pengguna (hantar/edit). */
+export interface ReportFields {
+  domain_id: string;
+  activity_id: string;
+  implementation_date: string;
+  start_time: string;
+  end_time: string;
+  teacher_name: string;
+}
+
+/** Draf laporan baharu: report_id (UUID v4) dan created_at dijana SEKALI di peranti dan dikekalkan semasa cuba semula. */
+export interface NewReportDraft extends ReportFields {
+  report_id: string;
   created_at: string;
 }
 
@@ -93,25 +109,31 @@ export interface SubmitResult {
 export interface ReportService {
   /** Muat semua rekod laporan sekolah (Google Apps Script `listReports`). */
   load(): Promise<ReportLoadResult>;
-  /** Hantar laporan baharu tanpa token; `school_code` ditentukan daripada konfigurasi backend. Hantaran semula report_id yang sama = "duplicate". */
-  /** Sejarah satu aktiviti (backend: listReports + activity_id), terkini dahulu. Melontar BackendError jika gagal. */
+  /** Sejarah satu aktiviti (listPublicReports + activity_id), terkini dahulu. Melontar BackendError jika gagal. */
   history?(activityId: string): Promise<ReportRecord[]>;
-  submit?(record: Omit<ReportRecord, "school_code" | "domain_name" | "activity_title">): Promise<SubmitResult>;
-  update?(record: ReportRecord): Promise<ReportRecord>;
-  delete?(reportId: string): Promise<void>;
+  /** Hantar laporan baharu dengan kunci edit baharu (disimpan pada peranti SEBELUM dihantar). report_id sama = "duplicate". */
+  submit?(draft: NewReportDraft): Promise<SubmitResult>;
+  /** Edit laporan milik peranti ini (ref + kunci tersimpan). KEY_REQUIRED tanpa panggilan rangkaian jika kunci tiada. */
+  update?(ref: string, fields: ReportFields): Promise<ReportRecord>;
+  /** Padam lembut laporan milik peranti ini (ref + kunci tersimpan). */
+  delete?(ref: string): Promise<void>;
   testControls?: ReportTestControls;
 }
 
 /** Ralat panggilan backend (rangkaian/ditolak/ralat pelayan). `network` = tiada respons sah daripada pelayan. */
 export type BackendErrorCode =
   | "NETWORK" | "TIMEOUT" | "BAD_RESPONSE" | "NOT_CONFIGURED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS"
-  | "RATE_LIMITED" | "VALIDATION" | "FORBIDDEN" | "CONFLICT" | "BUSY" | "NOT_FOUND" | "SERVER_ERROR";
+  | "RATE_LIMITED" | "VALIDATION" | "FORBIDDEN" | "CONFLICT" | "BUSY" | "NOT_FOUND" | "SERVER_ERROR"
+  | "KEY_REQUIRED" | "LOCKED" | "DISABLED";
 export class BackendError extends Error {
   code: BackendErrorCode;
   fields?: Record<string, string>;
-  constructor(code: BackendErrorCode, message: string, fields?: Record<string, string>) {
+  /** saat sebelum boleh cuba semula (RATE_LIMITED) */
+  retryAfter?: number;
+  constructor(code: BackendErrorCode, message: string, fields?: Record<string, string>, retryAfter?: number) {
     super(message);
     this.code = code;
     this.fields = fields;
+    this.retryAfter = retryAfter;
   }
 }
