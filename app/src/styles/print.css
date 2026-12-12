@@ -1,0 +1,95 @@
+/* ---- Butang Modul + ikon pencetak (bar atas) ---- */
+.reader-tools { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; }
+.print-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 999px; border: 1.5px solid var(--line);
+  background: #fff; color: var(--emerald-ink); cursor: pointer; box-shadow: var(--shadow-sm); transition: border-color .15s ease, transform .1s ease;
+}
+.print-btn:hover { border-color: var(--sky); }
+.print-btn:active { transform: scale(.94); }
+.print-btn:focus-visible { outline: 3px solid rgba(56, 189, 248, .45); outline-offset: 1px; }
+
+/* ---- Pusat Cetakan (modal) ---- */
+.pc-backdrop { padding: .75rem; }
+.pc {
+  display: flex; flex-direction: column; width: min(100%, 760px); height: min(calc(100dvh - 1.5rem), 860px); min-width: 0;
+  background: #fff; border-radius: 22px; box-shadow: var(--shadow-lg); border-top: 6px solid var(--emerald); overflow: hidden;
+}
+.pc-head { display: flex; align-items: center; gap: .55rem; padding: .85rem 1rem .6rem; color: var(--emerald-ink); }
+.pc-title { flex: 1; min-width: 0; margin: 0; font-size: 1.02rem; letter-spacing: .02em; color: var(--ink); overflow-wrap: anywhere; }
+.pc-x { flex: 0 0 auto; }
+.pc-tabs { display: flex; gap: .3rem; padding: 0 1rem .6rem; overflow-x: auto; scrollbar-width: none; }
+.pc-tab { flex: 1 0 auto; min-height: 38px; padding: 0 .85rem; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink-2); font: 600 .84rem var(--font); cursor: pointer; }
+.pc-tab.is-on { background: var(--emerald-ink); border-color: var(--emerald-ink); color: #fff; }
+.pc-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .25rem 1rem 1rem; border-top: 1px solid var(--line); }
+.pc-panel { display: grid; gap: .35rem; padding-top: .6rem; min-width: 0; }
+.pc-hint { margin: .35rem 0 .4rem; font-size: .84rem; color: var(--ink-2); }
+.pc-warn { margin: .5rem 0 0; padding: .7rem .85rem; border-radius: 12px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: .86rem; }
+.pc-ok { margin: .5rem 0 0; padding: .7rem .85rem; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: .86rem; }
+.pc-empty { color: var(--ink-2); }
+.pc-check { display: flex; align-items: flex-start; gap: .6rem; padding: .55rem .6rem; border-radius: 12px; cursor: pointer; min-width: 0; }
+.pc-check:hover { background: #f4f8fb; }
+.pc-check input { flex: 0 0 auto; width: 20px; height: 20px; margin: .1rem 0 0; accent-color: var(--emerald-ink); }
+.pc-check-text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: .1rem .4rem; align-items: baseline; font-size: .9rem; overflow-wrap: anywhere; }
+.pc-check-text small { color: var(--ink-2); font-size: .76rem; }
+.pc-count { flex: 0 0 auto; font-size: .74rem; color: var(--ink-2); white-space: nowrap; padding-top: .15rem; }
+.pc-group { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.pc-group + .pc-group { margin-top: .1rem; }
+.pc-group-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem .8rem; border: 0; background: #f7fafc; color: var(--ink); font: 500 .88rem var(--font); text-align: left; cursor: pointer; }
+.pc-group-head[aria-expanded="true"] { background: #ecfdf5; }
+.pc-group-title { margin: 0; padding: .6rem .8rem; background: #f7fafc; font-size: .86rem; }
+.pc-act { border-top: 1px solid var(--line); padding: .2rem .2rem .35rem; }
+.pc-parts { margin-left: 1.9rem; border-left: 2px solid var(--line); padding-left: .25rem; }
+.pc-parts .pc-check { padding: .35rem .5rem; }
+.pc-foot { flex: 0 0 auto; border-top: 1px solid var(--line); padding: .6rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: #fff; display: grid; gap: .5rem; }
+.pc-notice { margin: 0; font-size: .8rem; color: var(--sky-ink); }
+.pc-total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; font-size: .9rem; }
+.pc-total small { color: var(--ink-2); }
+.pc-mini { display: inline-flex; flex-wrap: wrap; gap: .2rem .8rem; }
+.link-btn { border: 0; background: none; padding: .25rem 0; color: var(--sky-ink); font: 600 .82rem var(--font); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.link-btn:disabled { color: var(--ink-2); opacity: .5; cursor: default; text-decoration: none; }
+.pc-summary { margin: 0; padding: .5rem .7rem .5rem 1.6rem; max-height: 9rem; overflow-y: auto; background: #f7fafc; border-radius: 12px; font-size: .8rem; display: grid; gap: .2rem; }
+.pc-summary small { color: var(--ink-2); }
+.pc-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pc-actions .btn { flex: 1 1 8rem; }
+
+/* pratonton: helaian A4 (nisbah asal 210:297), tiada skrol mendatar */
+.pc-thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); gap: .9rem .7rem; }
+.pc-thumb { min-width: 0; }
+.pc-sheet { position: relative; aspect-ratio: 210 / 297; background: #eef2f6; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(38,53,74,.12); overflow: hidden; }
+.pc-sheet img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pc-remove { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; border: 0; background: rgba(38, 53, 74, .78); color: #fff; cursor: pointer; }
+.pc-remove:hover { background: #b91c1c; }
+.pc-cap { margin: .35rem 0 0; font-size: .74rem; line-height: 1.35; display: grid; overflow-wrap: anywhere; }
+.pc-cap small { color: var(--ink-2); }
+.pc-prep { display: grid; gap: .5rem; padding-top: .8rem; }
+.pc-prep p { margin: 0; }
+.pc-bar { height: 10px; border-radius: 999px; background: #eaf0f6; overflow: hidden; }
+.pc-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--emerald), var(--sky)); transition: width .2s ease; }
+
+/* ---- Lapisan cetakan: tersembunyi pada skrin, satu imej asal = satu helaian A4 potret ---- */
+#print-root { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body.pesalta-print-ready { margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+  body.pesalta-print-ready > *:not(#print-root) { display: none !important; }
+  body.pesalta-print-ready #print-root { display: block; }
+  #print-root .print-page {
+    width: 210mm; height: 296mm; /* 1 mm ruang selamat: elak helaian kosong akibat pembundaran */
+    margin: 0; padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  #print-root .print-page:last-child { break-after: auto; page-break-after: auto; }
+  #print-root img { display: block; width: 100%; height: 100%; object-fit: contain; }
+}
+
+/* telefon sempit: Bacaan + Modul + pencetak muat dalam bar atas tanpa terpotong */
+@media (max-width: 419px) {
+  .reader-tools { gap: .25rem; }
+  .reader-tools .seg-btn { padding: 0 .55rem; gap: .25rem; }
+  .print-btn { width: 40px; height: 40px; }
+  .topbar-brand .logo { width: 78px; height: auto; }
+}
+@media (max-width: 359px) {
+  .reader-tools .seg-btn svg { display: none; }
+}

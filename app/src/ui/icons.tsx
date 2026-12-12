@@ -72,3 +72,6 @@ export const IconStop = (p: SVGProps<SVGSVGElement>) => (
 export const IconImage = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg>
 );
+export const IconPrinter = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M7 8V3h10v5" /><rect x="3" y="8" width="18" height="9" rx="2" /><path d="M7 14h10v7H7z" /><path d="M17 11.5h.01" /></svg>
+);

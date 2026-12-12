@@ -10,6 +10,7 @@ import "./styles/layout.css";
 import "./styles/reader.css";
 import "./styles/poster.css";
 import "./styles/cari.css";
+import "./styles/print.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(
