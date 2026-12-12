@@ -14,11 +14,13 @@
   display: flex; flex-direction: column; width: min(100%, 760px); height: min(calc(100dvh - 1.5rem), 860px); min-width: 0;
   background: #fff; border-radius: 22px; box-shadow: var(--shadow-lg); border-top: 6px solid var(--emerald); overflow: hidden;
 }
-.pc-head { display: flex; align-items: center; gap: .55rem; padding: .85rem 1rem .6rem; color: var(--emerald-ink); }
+.pc-head { flex: 0 0 auto; display: flex; align-items: center; gap: .55rem; padding: .85rem 1rem .6rem; color: var(--emerald-ink); }
 .pc-title { flex: 1; min-width: 0; margin: 0; font-size: 1.02rem; letter-spacing: .02em; color: var(--ink); overflow-wrap: anywhere; }
 .pc-x { flex: 0 0 auto; }
-.pc-tabs { display: flex; gap: .3rem; padding: 0 1rem .6rem; overflow-x: auto; scrollbar-width: none; }
-.pc-tab { flex: 1 0 auto; min-height: 38px; padding: 0 .85rem; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink-2); font: 600 .84rem var(--font); cursor: pointer; }
+/* tab sentiasa muat: 2x2 pada telefon, 4 lajur pada skrin lebar (tiada tatal mendatar, tiada potongan) */
+.pc-tabs { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding: .1rem 1rem .7rem; }
+@media (min-width: 520px) { .pc-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pc-tab { min-width: 0; min-height: 40px; height: auto; padding: .45rem .5rem; line-height: 1.2; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink-2); font: 600 .84rem var(--font); cursor: pointer; overflow-wrap: anywhere; }
 .pc-tab.is-on { background: var(--emerald-ink); border-color: var(--emerald-ink); color: #fff; }
 .pc-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .25rem 1rem 1rem; border-top: 1px solid var(--line); }
 .pc-panel { display: grid; gap: .35rem; padding-top: .6rem; min-width: 0; }
@@ -50,7 +52,7 @@
 .pc-summary { margin: 0; padding: .5rem .7rem .5rem 1.6rem; max-height: 9rem; overflow-y: auto; background: #f7fafc; border-radius: 12px; font-size: .8rem; display: grid; gap: .2rem; }
 .pc-summary small { color: var(--ink-2); }
 .pc-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.pc-actions .btn { flex: 1 1 8rem; }
+.pc-actions .btn { flex: 1 1 8rem; min-width: 0; line-height: 1.2; }
 
 /* pratonton: helaian A4 (nisbah asal 210:297), tiada skrol mendatar */
 .pc-thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); gap: .9rem .7rem; }
