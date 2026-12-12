@@ -1,5 +1,5 @@
 {
-  "sumber_commit": "4284c4505f1b0d84fb8d35a67cd2bf137c6194a1",
+  "sumber_commit": "cca7595cf5e2309cd92728005422cc4856412303",
   "allowlist_sha256": "206b24b8d23cbb26916383f3f2276f43f0bc465b0d3744c511ceedf043d8ee26",
   "fail": {
     ".github/workflows/deploy-pages.yml": "c56f2b6fb91b88393ed88bfeaa85af2e7322fc4cf328a999565e6f42ad27b34d",
@@ -281,7 +281,7 @@
     "app/src/services/reportService.ts": "48fde8ebdc480da07386a7c127791b6a5e27939658f243d8881f97aaa28ca2c0",
     "app/src/services/types.ts": "b927741df533631be75185476cd38daa78858a5aaf2905dba1891ebdfc93c06a",
     "app/src/styles/base.css": "4e616e31df4bda72b5700207961ede93ee7113a5f968e68462c80a27ace20384",
-    "app/src/styles/cari.css": "b46cdca7baee991c6a18cfe2ed6a998130c2e3ed2c2f9d131f6775b2698ad9f5",
+    "app/src/styles/cari.css": "276daec6f4e4d277c1673b300e1968d84d65e100596468e890925990c7310fb8",
     "app/src/styles/layout.css": "9c61ce3bb0a60d1de2297317a536bb01263fda5b531655355f70622bd9642116",
     "app/src/styles/poster.css": "f8cad28cdb7470b2bf8e8eafa918a2b6637f4baf269c9ba11d1ba77fdb8bbc31",
     "app/src/styles/reader.css": "b5a89f6be861884ec9e6cacbd028d7d6449794d31b09b9a17868af9bf0ae213a",

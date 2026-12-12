@@ -94,7 +94,11 @@ details[open] > .man-h::after { transform: rotate(-135deg); }
 .eyebrow { margin: 0 0 .25rem; color: var(--emerald-ink); font-size: .75rem; font-weight: 700; letter-spacing: .09em; }
 .report-form-card, .report-history-card { min-width: 0; }
 .report-section-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .9rem; }
-.report-form { display: grid; grid-template-columns: 1fr; gap: .85rem; }
+.report-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.report-form .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+/* Safari iOS memberi input tarikh/masa lebar intrinsik dan teks di tengah: paksa ikut lebar medan. */
+.report-form .field input[type="date"], .report-form .field input[type="time"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; line-height: 1.4; }
+.report-form .field input[type="date"]::-webkit-date-and-time-value, .report-form .field input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .report-form .field input, .report-form .field select { width: 100%; min-height: 46px; padding: .55rem .8rem; border: 1.5px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); font: 500 1rem var(--font); }
 .report-form .field input:focus, .report-form .field select:focus { outline: 3px solid rgba(56,189,248,.35); border-color: var(--sky); }
 .field-error { color: #b91c1c; font-size: .78rem; }
@@ -120,7 +124,7 @@ details[open] > .man-h::after { transform: rotate(-135deg); }
 .school-kv dd { overflow-wrap: anywhere; }
 .school-readonly-note { margin: .8rem 0 0; padding-top: .8rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .82rem; }
 @media (min-width: 700px) {
-  .report-form { grid-template-columns: 1fr 1fr; }
+  .report-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .report-field-wide { grid-column: 1 / -1; }
   .report-submit-row { grid-column: 1 / -1; grid-template-columns: 1fr auto; }
   .report-submit-row .btn { width: auto; min-width: 180px; }
