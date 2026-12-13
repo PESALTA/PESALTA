@@ -13,7 +13,6 @@ export const AUTHOR = {
 
 /** Nama penuh modul (arahan asal + K-03). */
 export const MODULE_TITLE = "Modul Pengembangan Sahsiah melalui Latihan Tingkah Laku Aktif";
-export const MODULE_SHORT = "PESALTA";
 export const MODULE_TAGLINE = "42 aktiviti • 9 domain • Murid Tahun 1–6";
 
 /** K-04 — Kod HENTI (sumber: halaman PDF 4; "&" diseragamkan kepada "dan"). */

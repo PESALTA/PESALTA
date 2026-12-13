@@ -36,7 +36,6 @@ p { margin: 0 0 .85em; }
 .icon-btn-sm { width: 40px; height: 40px; border-radius: 12px; }
 
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; }
-.soft-card { background: linear-gradient(160deg, #fff, #f0fdf9); }
 .chip { display: inline-flex; align-items: center; padding: .15rem .65rem; border-radius: 999px; background: #eef2f7; color: var(--ink-2); font-size: .78rem; font-weight: 600; }
 .chip-dc { background: var(--dc-soft); color: var(--dc-ink); }
 .chip-link { background: #fff; border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; padding: .4rem .9rem; font-size: .85rem; }

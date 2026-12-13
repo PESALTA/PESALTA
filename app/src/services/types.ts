@@ -3,42 +3,6 @@
  * Google Apps Script + Google Sheets (Fasa 4) boleh dipasang — atau diganti Supabase
  * pada masa hadapan — tanpa membina semula UI.
  */
-export interface SchoolSession {
-  schoolCode: string;
-  schoolName: string;
-  location: string;
-  /** token sesi daripada backend (bukan kata laluan) */
-  token: string;
-  issuedAt: string; // ISO 8601
-  /** ISO 8601; tamat tempoh token pelayan (jika diketahui) */
-  expiresAt?: string;
-}
-
-export type LoginErrorCode = "INVALID_CREDENTIALS" | "OFFLINE" | "NOT_CONFIGURED" | "SERVER_ERROR" | "RATE_LIMITED";
-
-export class LoginError extends Error {
-  code: LoginErrorCode;
-  constructor(code: LoginErrorCode, message: string) {
-    super(message);
-    this.code = code;
-  }
-}
-
-export interface AuthService {
-  /** Log masuk dengan kod sekolah + kata laluan. Pengesahan MESTI di bahagian server. */
-  login(schoolCode: string, password: string): Promise<SchoolSession>;
-  /** Pulihkan sesi setempat (tanpa internet). */
-  restore(): SchoolSession | null;
-  logout(): void;
-}
-
-/** Storan sesi setempat. Sementara guna localStorage; Fasa 6 → IndexedDB. */
-export interface SessionStore {
-  load(): SchoolSession | null;
-  save(s: SchoolSession): void;
-  clear(): void;
-}
-
 // ---- Rekod laporan (Fasa 3: baca sahaja; borang penghantaran = Fasa 5) -------------------
 /**
  * Rekod laporan seperti dipaparkan frontend (kontrak API v3, Fasa 2). Backend awam memulangkan 7 medan sahaja

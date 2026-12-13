@@ -57,15 +57,6 @@ export const IconChevronLeft = (p: SVGProps<SVGSVGElement>) => (
 export const IconChevronRight = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M9 6l6 6-6 6" /></svg>
 );
-export const IconEye = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-);
-export const IconEyeOff = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.7C3.8 8.5 2 12 2 12s3.5 7 10 7a9.6 9.6 0 004.1-.9M9.9 9.9a3 3 0 004.2 4.2" /></svg>
-);
-export const IconLogout = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)}><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9" /></svg>
-);
 export const IconStop = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z" /><path d="M9 12.5V8a1 1 0 012 0v3m0-3.5a1 1 0 012 0V11m0-2a1 1 0 012 0v4.5a4 4 0 01-4 4 3 3 0 01-2.4-1.2L8 15" /></svg>
 );
