@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "test:unit": "node --test tests/unit/year.test.ts tests/unit/editkeys.test.ts"
+    "test:unit": "node --test tests/unit/year.test.ts tests/unit/editkeys.test.ts tests/unit/teacher.test.ts"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.1.0",

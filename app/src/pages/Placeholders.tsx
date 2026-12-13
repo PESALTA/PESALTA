@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { activities, domains, findActivity } from "../data/content";
-import { formatDate, recordsInYear, yearOptions } from "../reports/helpers";
+import { cleanTeacherName, formatDate, recordsInYear, yearOptions } from "../reports/helpers";
 import { useReports } from "../reports/ReportsContext";
 import { BackendError, type NewReportDraft, type ReportFields, type ReportRecord } from "../services/types";
 import { newReportId } from "../services/gas/gasClient";
@@ -75,13 +75,18 @@ export function LaporanAktivitiPage() {
       setFieldErrors({ end_time: "Masa tamat mesti selepas masa mula." });
       return;
     }
+    const teacherName = cleanTeacherName(teacher);
+    if (!teacherName) {
+      setFieldErrors({ teacher_name: "Sila masukkan nama guru." });
+      return;
+    }
     const fields: ReportFields = {
       domain_id: domainId,
       activity_id: activity.id,
       implementation_date: date,
       start_time: start,
       end_time: end,
-      teacher_name: teacher.trim(),
+      teacher_name: teacherName,
     };
     const draft: NewReportDraft | null = editing
       ? null

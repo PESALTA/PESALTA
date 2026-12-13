@@ -62,3 +62,9 @@ export function formatDate(iso: string, withWeekday = false): string {
   const s = `${d} ${BULAN[mo - 1] ?? m[2]} ${y}`;
   return withWeekday ? `${HARI[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()]}, ${s}` : s;
 }
+
+/** Nama guru selepas pangkas; null jika kosong atau hanya ruang kosong. */
+export function cleanTeacherName(raw: string): string | null {
+  const t = raw.trim();
+  return t ? t : null;
+}
