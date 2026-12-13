@@ -25,7 +25,6 @@ p { margin: 0 0 .85em; }
 .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
 .btn-ghost:hover { border-color: var(--sky); }
 .btn-sm { min-height: 40px; padding: .4rem .9rem; font-size: .88rem; }
-.btn-block { width: 100%; }
 .icon-btn {
   display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent;
   color: var(--ink); cursor: pointer; transition: background .15s ease, transform .15s ease;

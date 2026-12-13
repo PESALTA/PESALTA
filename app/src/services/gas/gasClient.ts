@@ -7,7 +7,7 @@ import { BackendError, type BackendErrorCode } from "../types";
  * Apps Script tidak menyokong OPTIONS). Respons JSON: {ok:true,data} | {ok:false,error:{code,message,fields?}}.
  * Laluan Open Access tidak menghantar token atau kata laluan. Data sekolah ditentukan backend.
  */
-export const GAS_URL: string = (import.meta.env.VITE_GAS_URL ?? "").trim();
+const GAS_URL: string = (import.meta.env.VITE_GAS_URL ?? "").trim();
 
 /** URL mesti https (atau http://localhost untuk ujian setempat). */
 export function isGasConfigured(): boolean {
@@ -25,7 +25,7 @@ const KNOWN: ReadonlySet<string> = new Set<BackendErrorCode>([
   "KEY_REQUIRED", "LOCKED", "DISABLED",
 ]);
 
-export interface CallOptions {
+interface CallOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
 }

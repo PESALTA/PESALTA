@@ -13,13 +13,13 @@ export interface Block {
   override?: string;
 }
 
-export interface Section {
+interface Section {
   title: string;
   blocks: Block[];
   s: number;
 }
 
-export interface MetaRow {
+interface MetaRow {
   label: string;
   value: string;
 }
@@ -65,7 +65,7 @@ export interface Content {
   counts: { domains: number; activities: number; lampiran: number; docxBodyElements: number };
 }
 
-export type PosterPageType =
+type PosterPageType =
   | "kulit_hadapan"
   | "isi_kandungan"
   | "senarai_singkatan"

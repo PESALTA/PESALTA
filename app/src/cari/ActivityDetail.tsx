@@ -11,7 +11,7 @@ import { RecordHistory, RecordSummary } from "./RecordViews";
  * Bahagian manuskrip dalam ringkasan (tajuk persis seperti manuskrip), dipaparkan mengikut URUTAN MANUSKRIP.
  * "Skrip Pembukaan Guru" dan "Demonstrasi Sebelum Latihan" sengaja dikekalkan dalam Kandungan Penuh sahaja (arahan 5 Nov 2026).
  */
-export const SUMMARY_SECTIONS = [
+const SUMMARY_SECTIONS = [
   "RASIONAL AKTIVITI",
   "OBJEKTIF OPERASIONAL",
   "LANGKAH-LANGKAH PELAKSANAAN",

@@ -1,6 +1,6 @@
 import { BackendError } from "../services/types";
 
-export type ReportOp = "submit" | "update" | "delete";
+type ReportOp = "submit" | "update" | "delete";
 
 /**
  * Mesej ralat untuk pengguna bagi hantar/edit/padam (kontrak v3). TIDAK pernah memasukkan kunci edit, ref atau report_id.

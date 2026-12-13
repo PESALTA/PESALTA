@@ -39,9 +39,9 @@ const NONE: ReportRecord[] = [];
  * pelayan boleh lapuk sehingga LIST_CACHE_SEC (30 s) jika invalidasi CacheService lewat; 60 s memberi margin. Hanya senarai
  * ref dalam memori (tiada storan, tiada cache respons); padam yang berjaya sudah disahkan oleh pelayan.
  */
-export const DELETE_HIDE_MS = 60_000;
+const DELETE_HIDE_MS = 60_000;
 /** Buang rekod yang ref-nya masih dalam tempoh sembunyi; entri tamat tempoh dibuang daripada peta. */
-export function withoutRecentlyDeleted(records: ReportRecord[], hidden: Map<string, number>, now = Date.now()): ReportRecord[] {
+function withoutRecentlyDeleted(records: ReportRecord[], hidden: Map<string, number>, now = Date.now()): ReportRecord[] {
   for (const [ref, until] of hidden) if (until <= now) hidden.delete(ref);
   return hidden.size ? records.filter((x) => !hidden.has(x.ref)) : records;
 }

@@ -18,7 +18,7 @@ export const posterSrc = (tier: "md" | "lg", n: number) => `${import.meta.env.BA
 
 const page = (n: number): PosterPage | undefined => posterPages[n - 1];
 
-export const LAMPIRAN_KIND: Record<string, string> = {
+const LAMPIRAN_KIND: Record<string, string> = {
   lembaran_murid: "Lembaran murid",
   panduan_guru: "Panduan guru",
 };
@@ -27,7 +27,7 @@ export function domainPages(domainId: string): number[] {
   return posterPages.filter((p) => p.domain === domainId).map((p) => p.n);
 }
 
-export interface ActivityPart {
+interface ActivityPart {
   n: number;
   kind: "utama" | "lampiran";
   label: string;
@@ -58,7 +58,7 @@ export function describePage(n: number): { title: string; sub: string } {
 }
 
 /** Kumpulan halaman bagi Pilihan Mengikut Halaman (susunan modul asal). */
-export interface PageGroup {
+interface PageGroup {
   id: string;
   title: string;
   pages: number[];

@@ -2,7 +2,7 @@ export type ReadMode = "responsif" | "poster";
 const KEY = "pesalta.readMode.v1";
 
 /** Tetapan awal: telefon → Responsif; tablet/komputer → Poster A4. Pilihan guru diingati. */
-export function defaultMode(): ReadMode {
+function defaultMode(): ReadMode {
   try {
     return window.matchMedia("(min-width: 768px)").matches ? "poster" : "responsif";
   } catch {

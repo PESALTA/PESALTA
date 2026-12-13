@@ -11,7 +11,7 @@
  * - Jika storan gagal ditulis, kunci kekal dalam memori tab (isPersisted() = false) dan UI memberi amaran untuk eksport.
  */
 export const KEY_RE = /^[A-Za-z0-9_-]{43}$/;
-export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const STORE_KEY = "pesalta.kunci.v1";
 const REF_PREFIX = "pesalta-ref-v1\u0000";
 
@@ -34,7 +34,7 @@ export async function computeRef(reportId: string): Promise<string> {
   return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", data)));
 }
 
-export interface KeyEntry {
+interface KeyEntry {
   ref: string;
   report_id: string;
   edit_key: string;
@@ -63,7 +63,7 @@ function validEntry(e: unknown): e is KeyEntry {
 }
 
 /** Satu kunci daripada teks import (sudah disahkan; ref dikira semula). */
-export interface ImportItem {
+interface ImportItem {
   ref: string;
   report_id: string;
   edit_key: string;
@@ -83,7 +83,7 @@ export interface ImportPlan {
   ambiguous: number;
   invalid: number;
 }
-export interface ImportResult {
+interface ImportResult {
   added: number;
   replaced: number;
   /** sama + konflik yang tidak dipilih + konflik baharu semasa dilaksanakan + taksa */

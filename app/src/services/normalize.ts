@@ -3,7 +3,7 @@ import { BackendError, type ReportRecord } from "./types";
 import { KEY_RE } from "./gas/editKeys";
 
 /** Rekod awam v3 daripada backend (7 medan). Medan lain diabaikan. */
-export interface PublicRecord {
+interface PublicRecord {
   ref: string;
   domain_id: string;
   activity_id: string;

@@ -47,7 +47,7 @@ export interface NewReportDraft extends ReportFields {
  * mock = data ujian (pembangunan sahaja); server = daripada backend; cache = salinan luar talian (Fasa 6);
  * unavailable = backend belum dikonfigurasi; error = backend dikonfigurasi tetapi gagal dihubungi/ditolak.
  */
-export type ReportSource = "mock" | "cache" | "server" | "unavailable" | "error";
+type ReportSource = "mock" | "cache" | "server" | "unavailable" | "error";
 
 export interface ReportLoadResult {
   records: ReportRecord[];
@@ -58,13 +58,13 @@ export interface ReportLoadResult {
 }
 
 /** Kawalan senario data ujian — hanya wujud pada servis mock. */
-export interface ReportTestControls {
+interface ReportTestControls {
   scenarios: { id: string; label: string }[];
   current(): string;
   set(id: string): void;
 }
 
-export type SubmitStatus = "created" | "duplicate";
+type SubmitStatus = "created" | "duplicate";
 export interface SubmitResult {
   status: SubmitStatus;
   record: ReportRecord;

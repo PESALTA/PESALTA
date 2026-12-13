@@ -11,14 +11,14 @@ export function normalize(s: string): string {
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
-export const tokenize = (s: string): string[] => (s ? normalize(s).split(" ").filter(Boolean) : []);
+const tokenize = (s: string): string[] => (s ? normalize(s).split(" ").filter(Boolean) : []);
 
 interface Field {
   weight: number;
   text: string; // dinormalisasi
   words: Set<string>;
 }
-export interface Indexed {
+interface Indexed {
   activity: Activity;
   fields: Field[];
 }
@@ -30,7 +30,7 @@ const field = (weight: number, raw: string): Field => {
 
 /** Indeks dibina SEKALI (malas, pada kali pertama Cari Aktiviti dibuka) daripada kandungan manuskrip. */
 let cache: Indexed[] | null = null;
-export function getIndex(): Indexed[] {
+function getIndex(): Indexed[] {
   if (cache) return cache;
   cache = activities.map((a) => {
     const dom = findDomain(a.domainId);
