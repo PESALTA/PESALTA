@@ -1,5 +1,5 @@
 {
-  "sumber_commit": "702f9669b93db112f76c608ad8520f71c1a5ab3c",
+  "sumber_commit": "4c96708115093f95d1014b6cf311a62f0ada660c",
   "allowlist_sha256": "206b24b8d23cbb26916383f3f2276f43f0bc465b0d3744c511ceedf043d8ee26",
   "fail": {
     ".github/workflows/deploy-pages.yml": "c56f2b6fb91b88393ed88bfeaa85af2e7322fc4cf328a999565e6f42ad27b34d",
@@ -261,7 +261,7 @@
     "app/src/nav/Sidebar.tsx": "43451babe013f2aee3d940a78bd77701b8b7c3c8e833acb8151c38b76b855eb5",
     "app/src/nav/route.ts": "330b56815f7c1f0a7c7b1a2c47e1639175836cc7b62f746aeb1a302521bdbd4b",
     "app/src/pages/Placeholders.tsx": "74ae7ec2095f5e9b0769248f8d29cabe864c1d3253f6f27fe6437947bb66575f",
-    "app/src/print/PrintCenter.tsx": "9f057c999340cf04a9337de3e1643991d68369d102134995e361df38979beefe",
+    "app/src/print/PrintCenter.tsx": "785830eccf5dd96d83f5dd41a143259deb7e5814c3e7465f91056112c70164e5",
     "app/src/print/printCatalog.ts": "1e73ac6168074f84884fdebff60a5ee915572099b6ed81ae1b6bb65439c6b574",
     "app/src/reader/ReaderPage.tsx": "302bebae370df3808b8e7465a8c8f42769495ea7d75aa8e09b2ca7cb4fcd645c",
     "app/src/reader/mode.ts": "bf5a03777f0f387fdf7152026e3fa8ba927d77e9a14458e3561b87ced0246e77",

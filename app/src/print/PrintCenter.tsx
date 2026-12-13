@@ -263,31 +263,41 @@ export function PrintCenter({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Muat imej lg berperingkat ke cache pelayar, kemudian pasang lapisan cetakan (tersembunyi pada skrin). */
+/**
+ * Muat imej lg berperingkat (3 serentak) dan simpan setiap fail sebagai Blob dalam memori.
+ * Lapisan cetakan menggunakan URL blob tersebut, jadi kesediaan cetakan ditentukan oleh data imej yang
+ * benar-benar sudah dimuat turun — bukan oleh peristiwa `load` imej dalam bekas tersembunyi (display:none),
+ * yang tidak dijamin pada semua enjin pelayar mudah alih. Tiada penyahkodan atau pengecilan imej dilakukan.
+ */
 function PrintJob({ pages, onBack, onClose }: { pages: number[]; onBack: () => void; onClose: () => void }) {
   const [done, setDone] = useState(0);
   const [failed, setFailed] = useState<number[]>([]);
   const [attempt, setAttempt] = useState(0);
-  const [loadedSet, setLoadedSet] = useState<Set<number>>(() => new Set());
-  const loaded = loadedSet.size;
-  const prepared = done === pages.length && failed.length === 0;
-  const ready = prepared && loaded === pages.length;
+  const [urls, setUrls] = useState<Map<number, string> | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const [noDialog, setNoDialog] = useState(false);
+  const prepared = urls !== null && failed.length === 0;
+  const ready = prepared && mounted;
   const big = pages.length > BIG_SELECTION;
 
   useEffect(() => {
     let cancelled = false;
     setDone(0);
     setFailed([]);
-    setLoadedSet(new Set());
+    setUrls(null);
+    setMounted(false);
     const queue = [...pages];
     const bad: number[] = [];
+    const got = new Map<number, string>();
     const worker = async () => {
       while (!cancelled && queue.length) {
         const n = queue.shift()!;
         try {
           const r = await fetch(posterSrc("lg", n), { cache: "force-cache" });
           if (!r.ok) throw new Error(String(r.status));
-          await r.blob(); // isi cache; tiada penyahkodan imej di sini
+          const b = await r.blob();
+          if (!b.size || !b.type.startsWith("image/")) throw new Error("bukan imej");
+          got.set(n, URL.createObjectURL(b));
         } catch {
           bad.push(n);
         }
@@ -295,10 +305,13 @@ function PrintJob({ pages, onBack, onClose }: { pages: number[]; onBack: () => v
       }
     };
     Promise.all(Array.from({ length: PREP_CONCURRENCY }, worker)).then(() => {
-      if (!cancelled) setFailed(sortPages(bad));
+      if (cancelled) return;
+      if (bad.length) setFailed(sortPages(bad));
+      else setUrls(got);
     });
     return () => {
       cancelled = true;
+      got.forEach((u) => URL.revokeObjectURL(u));
     };
   }, [pages, attempt]);
 
@@ -308,6 +321,33 @@ function PrintJob({ pages, onBack, onClose }: { pages: number[]; onBack: () => v
     document.body.classList.add("pesalta-print-ready");
     return () => document.body.classList.remove("pesalta-print-ready");
   }, [prepared]);
+
+  // Pengesanan sahaja (bukan cara memanggil cetakan): jika pelayar tidak membuka dialog cetak selepas sentuhan,
+  // `beforeprint` tidak berlaku — maklumkan guru dengan punca yang mungkin pada peranti tersebut.
+  const rootRef = useCallback((el: HTMLDivElement | null) => setMounted(!!el), []);
+  const waitRef = useRef<number | undefined>(undefined);
+  const seenRef = useRef(false);
+  useEffect(() => {
+    const seen = () => {
+      seenRef.current = true;
+      window.clearTimeout(waitRef.current);
+      setNoDialog(false);
+    };
+    window.addEventListener("beforeprint", seen);
+    return () => {
+      window.removeEventListener("beforeprint", seen);
+      window.clearTimeout(waitRef.current);
+    };
+  }, []);
+  const openDialog = () => {
+    setNoDialog(false);
+    window.clearTimeout(waitRef.current);
+    seenRef.current = false;
+    window.print(); // terus dalam pengendali sentuhan/klik, tanpa await atau pemasa
+    // desktop: print() menyekat dan beforeprint sudah berlaku; mudah alih: dialog dibuka tanpa menyekat
+    if (!seenRef.current) waitRef.current = window.setTimeout(() => !seenRef.current && setNoDialog(true), 3000);
+  };
+  const standalone = typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
   const pct = Math.round((Math.min(done, pages.length) / pages.length) * 100);
 
@@ -325,10 +365,18 @@ function PrintJob({ pages, onBack, onClose }: { pages: number[]; onBack: () => v
               {failed.length} halaman gagal dimuatkan (hlm. {failed.join(", ")}). Semak sambungan internet dan cuba lagi. Cetakan tidak dibenarkan selagi ada halaman yang hilang.
             </p>
           )}
-          {prepared && !ready && <p className="pc-hint">Memasang halaman cetakan {loaded} / {pages.length}…</p>}
+          {prepared && !ready && <p className="pc-hint">Memasang halaman cetakan…</p>}
           {ready && (
             <p className="pc-ok" role="status" data-testid="print-ready">
               Semua halaman sedia. Dalam dialog cetak, pilih saiz kertas <strong>A4</strong>, orientasi <strong>potret</strong> dan skala <strong>100%</strong> (atau "Muat ke halaman" jika pencetak memotong tepi).
+            </p>
+          )}
+          {noDialog && (
+            <p className="pc-warn" role="alert" data-testid="print-no-dialog">
+              Pelayar ini tidak membuka dialog cetak.{" "}
+              {standalone
+                ? "PESALTA sedang dibuka sebagai aplikasi skrin utama; buka https://pesalta.github.io/PESALTA/ dalam Safari atau Chrome dan cuba lagi."
+                : "Jika PESALTA dibuka melalui pautan dalam aplikasi lain (cth. Telegram atau WhatsApp), pilih \"Buka dalam Safari/Chrome\" dan cuba lagi. Anda juga boleh menggunakan butang Kongsi → Cetak pada pelayar."}
             </p>
           )}
           {big && <p className="pc-hint">Pilihan besar: jika pelayar telefon menjadi perlahan, cetak mengikut domain.</p>}
@@ -339,7 +387,7 @@ function PrintJob({ pages, onBack, onClose }: { pages: number[]; onBack: () => v
           {failed.length > 0 ? (
             <button type="button" className="btn btn-primary" onClick={() => setAttempt((a) => a + 1)}>Cuba lagi</button>
           ) : (
-            <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => window.print()} data-testid="print-open-dialog">Buka Dialog Cetak</button>
+            <button type="button" className="btn btn-primary" disabled={!ready} onClick={openDialog} data-testid="print-open-dialog">{ready ? "Buka Dialog Cetak" : "Menyediakan…"}</button>
           )}
           <button type="button" className="btn btn-ghost" onClick={onBack}>Kembali ke Pratonton</button>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Batal</button>
@@ -347,10 +395,10 @@ function PrintJob({ pages, onBack, onClose }: { pages: number[]; onBack: () => v
       </footer>
       {prepared &&
         createPortal(
-          <div id="print-root" aria-hidden="true" data-testid="print-root">
+          <div id="print-root" aria-hidden="true" data-testid="print-root" ref={rootRef}>
             {pages.map((n) => (
               <div key={n} className="print-page">
-                <img src={posterSrc("lg", n)} alt="" width={2480} height={3507} onLoad={() => setLoadedSet((s) => new Set(s).add(n))} onError={() => setFailed((f) => sortPages(new Set([...f, n])))} />
+                <img src={urls!.get(n)} alt="" width={2480} height={3507} onError={() => setFailed((f) => sortPages(new Set([...f, n])))} />
               </div>
             ))}
           </div>,
